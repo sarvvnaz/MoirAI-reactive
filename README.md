@@ -1,103 +1,49 @@
 # MoirAI Reactive
 
-MoirAI Reactive is a research prototype for studying whether episodic future
-thinking (EFT) can help people return to an intended task after disengagement.
-The current study applies the intervention to English-language study: a
-participant constructs a concrete future episode connected to their goal, and
-the system turns that episode into a visual reminder.
+I built MoirAI during my research internship at TELAB, University of Tehran. I wanted to understand what might help someone come back to studying English after getting distracted. My starting point was a familiar problem: you can know exactly why you want to improve your English and still find it hard to return to the page.
 
-The project's main design choice is **reactive timing**. Reminders are not sent
-at predetermined times. They appear when the system detects a behavior that may
-indicate disengagement: switching away from the study tab or remaining inactive
-inside the study application.
+I used episodic future thinking (EFT) to make that goal more concrete. I asked learners to imagine one moment when their English would matter, then turned that scene into an illustrated reminder they could see when they drifted away from the reading.
 
-## Research question
+## How I designed the study flow
 
-Does showing a personalized future-self reminder at the moment of
-disengagement improve return behavior, future-self continuity, and study
-intention compared with showing a generic reminder at the same moment?
+1. **Set up the study.** After consent and baseline questions, the backend assigns each participant to one group at signup. The EFT group builds a personal scene. The control group skips that conversation and receives generic reminders. Both groups use the same reminder triggers.
+2. **Build a scene one detail at a time.** The chatbot asks about the learner’s goal, time, place, activity, surroundings, people and feelings. The learner can type an answer or edit a suggestion when they’re stuck.
 
-This separates two parts of the intervention:
+![The chatbot offers editable suggestions while the learner describes a future scene](docs/images/chat-suggestions-p16.png)
 
-1. **Timing:** both groups receive reminders in the same behavioral contexts.
-2. **Content:** only the EFT group receives reminders grounded in the
-   participant's own imagined future.
+*The guided conversation and editable suggestions. Project report, p. 16.*
 
-The comparison is therefore personalized EFT content versus generic content,
-not reminders versus no reminders.
+3. **Turn the scene into a reminder.** The chatbot writes a short first-person scene from the answers. The learner can edit or confirm it. The backend uses that confirmed scene to prepare a short cue and an image for the reading session.
 
-## Study design
+![The learner reviews the first-person future scene](docs/images/scene-review-p16.png)
 
-The study uses a balanced between-subjects design. Each participant is assigned
-once at registration and remains in the same arm:
+*The scene is reviewed before the reminder is created. Project report, p. 16.*
 
-| Arm | Preparation | Reminder content |
-|---|---|---|
-| `eft` | Guided EFT conversation and confirmation of a future episode | AI-generated images and cues based on that participant's episode |
-| `control` | No EFT conversation or personal image generation | Shared generic reminders |
-
-The backend enforces condition assignment and only returns assets belonging to
-the participant's arm. The browser extension does not randomize conditions.
-
-### Participant flow
-
-1. Consent, anonymous participant ID, and baseline measures.
-2. Balanced assignment to the EFT or control arm.
-3. EFT episode construction and manipulation check for the EFT arm.
-4. Reminder preparation and browser-extension installation.
-5. Two study sessions with reactive reminders.
-6. Post-session feedback and closing measures.
-
-### Screens from the prototype
-
-![The chatbot offers editable suggestions as the learner describes a future scene](docs/images/chat-suggestions-p16.png)
-
-*Building a future scene in the guided chatbot. Project report, p. 16.*
-
-![The learner reviews the first-person future scene before confirming](docs/images/scene-review-p16.png)
-
-*Reviewing the scene before it becomes a reminder. Project report, p. 16.*
+4. **Start reading.** Participants read an assigned English passage and answer questions. The study flow includes two sessions and post-session feedback.
 
 ![The study reader shows the assigned English passage](docs/images/research-reader-p14.png)
 
-*Reading the study passage. Project report, p. 14.*
+*The reading task used in the prototype. Project report, p. 14.*
+
+5. **Show the reminder when the learner steps away.** If the reader is inactive while the app is open, Flutter can show the cue in the reading page. If they switch tabs or windows, the Chrome extension can show it on another eligible page, with an eight-second cooldown. The learner can dismiss it or return to the reading.
 
 ![The browser extension shows a personalized image and a return-to-reading button](docs/images/reminder-overlay-p19.png)
 
-*A reminder appears after switching away from the study tab. Project report, p. 19.*
+*An off-tab reminder with a button to return to the text. Project report, p. 19.*
 
-### Measures and behavioral outcomes
+## Challenges that changed the design
 
-The application records one research event for each `tab_switch` or `idle`
-trigger. Behavioral outcomes include:
+**The questionnaire made it hard to get started.** In a three-person review of the first version, some people found the form difficult or stressful. I replaced it with a conversation that asks for one detail at a time. Editable suggestions give the learner somewhere to start, and reviewing the final scene gives them a chance to correct it before the app makes the reminder.
 
-- whether the participant returned to the reading;
-- return latency;
-- reading time after returning;
-- repeated disengagement after returning;
-- reminder dismissal and use of the return button.
+**The reading page couldn’t reach someone on another tab.** I added a Chrome extension for that case and kept the in-app overlay for inactivity. I treated both signals as imperfect. Someone might pause to think or switch tabs to look up a word. The cooldown limits repeated off-tab prompts. The checked-in app uses a 10-second idle threshold for development, while the report specifies 90 seconds for the study protocol.
 
-Self-report measures include future-self continuity, study intention, the EFT
-manipulation check, reminder helpfulness/distraction, goal salience, and an
-attention check. Published measures are translated into Persian; study-authored
-items are identified separately in the code and must not be reported as
-validated scales.
+**Return behavior needed to be observable.** I kept each participant’s assignment fixed and used the same triggers in both groups. The app records a research event for each tab switch or inactivity trigger, then tracks whether the learner returned, how long it took, and how long they read afterward. It also logs repeated disengagement, dismissal and use of the return button. The design compares the whole guided EFT experience, including its personalized cue, with a generic reminder. It can’t isolate the contribution of the chatbot or the image on its own.
 
-## Intervention behavior
+## What I learned from testing
 
-| Trigger | Where the reminder appears | Timing |
-|---|---|---|
-| Participant switches away from the active study tab or window | Chrome extension overlay | Immediately after the switch, subject to an 8-second anti-spam cooldown |
-| Participant remains inactive inside the study app | Flutter overlay | When the configured idle threshold is reached |
+The early review showed where people got stuck with the questionnaire. A later five-person pilot of the redesigned experience gave generally positive feedback. The full two-group comparison remains future work, so I don’t yet know whether personalized reminders improve return behavior, future-self continuity or study intention. The planned evaluation includes event logs and self-report measures. The Persian translations and study-authored items still need to be documented before formal data collection.
 
-The experiment is between-subjects. The backend assigns each participant to
-`eft` or `control`, and only returns assets for that arm. The extension rotates
-through the returned assets; it does not randomize experimental conditions.
-
-> **Research-build note:** `StudySessionPage.idleThreshold` is currently 10
-> seconds for fast testing, while its protocol comment specifies 90 seconds.
-> Set and document the final threshold before collecting pilot or study data,
-> then rebuild the Flutter web application.
+I later adapted the guided conversation into [MoirAI Product](https://github.com/sarvvnaz/MoirAI-product), where readers can bring their own PDFs and goals.
 
 ## Components
 
