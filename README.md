@@ -48,6 +48,24 @@ the participant's arm. The browser extension does not randomize conditions.
 5. Two study sessions with reactive reminders.
 6. Post-session feedback and closing measures.
 
+### Screens from the prototype
+
+![The chatbot offers editable suggestions as the learner describes a future scene](docs/images/chat-suggestions-p16.png)
+
+*Building a future scene in the guided chatbot. Project report, p. 16.*
+
+![The learner reviews the first-person future scene before confirming](docs/images/scene-review-p16.png)
+
+*Reviewing the scene before it becomes a reminder. Project report, p. 16.*
+
+![The study reader shows the assigned English passage](docs/images/research-reader-p14.png)
+
+*Reading the study passage. Project report, p. 14.*
+
+![The browser extension shows a personalized image and a return-to-reading button](docs/images/reminder-overlay-p19.png)
+
+*A reminder appears after switching away from the study tab. Project report, p. 19.*
+
 ### Measures and behavioral outcomes
 
 The application records one research event for each `tab_switch` or `idle`
